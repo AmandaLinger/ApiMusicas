@@ -4,18 +4,22 @@ import com.amandaLinger.ApiMusicas.model.Artista;
 import com.amandaLinger.ApiMusicas.model.Musica;
 import com.amandaLinger.ApiMusicas.model.TipoArtista;
 import com.amandaLinger.ApiMusicas.repository.ArtistaRepository;
+import com.amandaLinger.ApiMusicas.service.GeminiService;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
 public class Principal {
-    private final ArtistaRepository repositorio;
-
     Scanner leitura = new Scanner(System.in);
 
-    public Principal(ArtistaRepository repositorio) {
+    private final ArtistaRepository repositorio;
+    private final GeminiService geminiService;
+
+    public Principal(ArtistaRepository repositorio,
+                     GeminiService geminiService) {
         this.repositorio = repositorio;
+        this.geminiService = geminiService;
     }
 
     public void exibeMenu(){
@@ -29,6 +33,7 @@ public class Principal {
                     3 - Listar músicas
                     4 - Buscar músicas por artista
                     5 - Pesquisar dados sobre um artista
+                    6 - Pesquisar dados de uma música
                     
                     9 - Sair
                     """;
@@ -49,9 +54,12 @@ public class Principal {
                     listarMusicas();
                     break;
                 case 4:
-                    pesquisarDadosDoArtista();
+                    buscarMusicasPorArtista();
                     break;
                 case 5:
+                    pesquisarDadosDoArtista();
+                    break;
+                case 6:
                     pesquisarDadosDaMusica();
                     break;
 
@@ -66,11 +74,37 @@ public class Principal {
     }
 
     private void pesquisarDadosDoArtista() {
+        System.out.println("Digite o nome do artista:");
+        var nomeArtista = leitura.nextLine();
+
+        String prompt = """
+            Me forneça uma breve biografia do artista %s.
+            Responda em português.
+            """.formatted(nomeArtista);
+
+        try {
+            String resposta = geminiService.obterInformacao(prompt);
+
+            System.out.println("\n===== RESPOSTA =====");
+            System.out.println(resposta);
+
+        } catch (Exception e) {
+            System.out.println("Erro ao consultar o Gemini:");
+            System.out.println(e.getMessage());
+        }
     }
+
+    private void buscarMusicasPorArtista() {
+        System.out.println("Buscar músicas de que artista?");
+        var nome =  leitura.nextLine();
+        List<Musica> musicas = repositorio.buscaMusicasPorArtista(nome);
+        musicas.forEach(System.out::println);
+    }
+
 
     private void listarMusicas() {
         List<Artista> artistas = repositorio.findAll();
-        artistas.forEach(System.out::println);
+        artistas.forEach(a -> a.getMusicas().forEach(System.out::println));
     }
 
     private void cadastrarMusicas() {
