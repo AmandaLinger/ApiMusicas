@@ -79,7 +79,7 @@ public class Principal {
 
         String prompt = """
             Me forneça uma breve biografia do artista %s.
-            Responda em português.
+            Responda em português com no máximo 500 tokens.
             """.formatted(nomeArtista);
 
         try {
